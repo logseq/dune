@@ -8,6 +8,10 @@
 #include <caml/unixsupport.h>
 #include <errno.h>
 #include <caml/md5.h>
+#ifdef _WIN32
+#include <io.h>
+#define read _read
+#endif
 
 /* yanked from:
  * https://github.com/janestreet/core/blob/master/core/src/md5_stubs.c
