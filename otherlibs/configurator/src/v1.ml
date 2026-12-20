@@ -455,7 +455,6 @@ let compile_c_prog t ?(c_flags = []) code =
             ; [ "-I"; t.stdlib_dir ]
             ; output_flag
             ; [ "-c"; c_fname ]
-            ; t.c_libraries
             ]))
   in
   if ok then Ok obj_fname else Error ()
