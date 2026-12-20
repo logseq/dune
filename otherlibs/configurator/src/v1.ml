@@ -306,12 +306,20 @@ let read_dot_dune_configurator_file ~build_dir =
     { ocamlc; vars }
 ;;
 
+(* MSVC toolchains bake the compiler into ocamlc -config as a full path
+   under "C:\Program Files", whose spaces the shell command lines below would
+   split into bogus program names. When the whole string names an existing
+   file it is the program alone (no embedded flags), so quoting is safe. *)
+let quote_prog_if_file s =
+  if Sys.file_exists s then "\"" ^ s ^ "\"" else s
+;;
+
 let fill_in_fields_that_depends_on_ocamlc_config t =
   let get = ocaml_config_var_exn t in
   let get_flags var = get var |> String.trim |> Flags.extract_blank_separated_words in
   let c_compiler, c_libraries =
     match Ocaml_config.Vars.find t.ocamlc_config "c_compiler" with
-    | Some c_comp -> c_comp ^ " " ^ get "ocamlc_cflags", get_flags "native_c_libraries"
+    | Some c_comp -> quote_prog_if_file c_comp ^ " " ^ get "ocamlc_cflags", get_flags "native_c_libraries"
     | None -> get "bytecomp_c_compiler", get_flags "bytecomp_c_libraries"
   in
   { t with
